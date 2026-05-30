@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon To-Do Hub - Ultra Premium Developer Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #030207;
+            --sidebar-bg: rgba(10, 9, 22, 0.55);
+            --card-bg: rgba(18, 16, 36, 0.35);
+            --card-hover: rgba(28, 25, 54, 0.5);
+            --neon-purple: #bf5af2;
+            --neon-blue: #0a84ff;
+            --text-main: #f5f5f7;
+            --text-muted: #6e6d80;
+            --border-color: rgba(255, 255, 255, 0.04);
+            --border-hover: rgba(10, 132, 255, 0.35);
+            --glow-color: rgba(10, 132, 255, 0.15);
+            --select-bg: rgba(15, 13, 31, 0.85);
+            --select-text: #ffffff;
+            --glass-blur: blur(30px);
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body.light-mode {
+            --bg-dark: #f0f2f8;
+            --sidebar-bg: rgba(255, 255, 255, 0.45);
+            --card-bg: rgba(255, 255, 255, 0.35);
+            --card-hover: rgba(255, 255, 255, 0.55);
+            --neon-purple: #9860f2;
+            --neon-blue: #007aff;
+            --text-main: #1d1d1f;
+            --text-muted: #868692;
+            --border-color: rgba(0, 0, 0, 0.04);
+            --border-hover: rgba(0, 122, 255, 0.35);
+            --glow-color: rgba(0, 122, 255, 0.08);
+            --select-bg: rgba(255, 255, 255, 0.9);
+            --select-text: #1d1d1f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+            transition: background-color 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* --- افکت آئورورا و بک‌گراند نوری متحرک نسل جدید --- */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(150px);
+            z-index: 0;
+            opacity: 0.38;
+            pointer-events: none;
+            animation: floatGlow 14s infinite alternate ease-in-out;
+            will-change: transform;
+        }
+        body::before {
+            background: var(--neon-purple);
+            top: -10%;
+            left: 10%;
+        }
+        body::after {
+            background: var(--neon-blue);
+            bottom: -10%;
+            right: 10%;
+            animation-delay: -7s;
+        }
+        body.light-mode::before, body.light-mode::after {
+            opacity: 0.18;
+            filter: blur(160px);
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(80px, 50px) scale(1.2); }
+        }
+
+        /* --- SIDEBAR (Ultra Glassmorphism) --- */
+        .sidebar {
+            width: 270px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 45px;
+            z-index: 5;
+            height: 100%;
+            backdrop-filter: var(--glass-blur);
+            box-shadow: 10px 0 40px rgba(0, 0, 0, 0.03);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(191, 90, 242, 0.15), rgba(10, 132, 255, 0.15));
+            border: 1px solid var(--neon-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neon-blue);
+            font-weight: 700;
+            box-shadow: 0 0 20px var(--glow-color);
+        }
+
+        .brand-text h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+            font-weight: 900;
+        }
+
+        .brand-text p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+        }
+
+        .menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+        }
+
+        .menu-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.02);
+            transform: translateX(3px);
+        }
+
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--neon-blue);
+            color: var(--text-main);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        body.light-mode .menu-item.active {
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.01);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            padding: 40px 60px;
+            overflow-y: auto;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .header-area h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: var(--glass-blur);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            transition: var(--transition-smooth);
+        }
+        .theme-btn:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 0 15px var(--glow-color);
+            transform: translateY(-2px) rotate(8deg);
+        }
+
+        .stats-container {
+            display: flex;
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-blur);
+            padding: 6px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 0 15px;
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+            font-weight: 700;
+        }
+
+        .stat-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* --- PROGRESS CARD (Glossy Depth) --- */
+        .progress-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            padding: 26px 32px;
+            margin-bottom: 35px;
+            backdrop-filter: var(--glass-blur);
+            transition: var(--transition-smooth);
+        }
+        body.light-mode .progress-card {
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 20px 40px rgba(31, 38, 135, 0.04);
+        }
+        .progress-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.28);
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .progress-meta h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-pct {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-blue);
+            font-weight: 900;
+            font-size: 1.15rem;
+            text-shadow: 0 0 15px var(--glow-color);
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 14px;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+        }
+        body.light-mode .bar-container { background: rgba(0, 0, 0, 0.05); border-color: rgba(0,0,0,0.01); }
+
+        .bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-blue));
+            border-radius: 20px;
+            transition: width 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 0 12px var(--neon-blue);
+        }
+
+        .progress-status-text {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* --- INPUT ROW (Developer Console Style) --- */
+        .input-row {
+            display: flex;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px 10px 24px;
+            border-radius: 16px;
+            margin-bottom: 35px;
+            align-items: center;
+            gap: 15px;
+            backdrop-filter: var(--glass-blur);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            transition: var(--transition-smooth);
+        }
+        .input-row:focus-within {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 18px 40px var(--glow-color);
+        }
+
+        .task-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .task-input::placeholder { color: var(--text-muted); opacity: 0.7; }
+
+        .priority-select {
+            background-color: var(--select-bg) !important;
+            color: var(--select-text) !important;
+            border: 1px solid rgba(255,255,255,0.05) !important;
+            padding: 0 14px;
+            border-radius: 12px;
+            outline: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            height: 40px;
+            backdrop-filter: var(--glass-blur);
+            transition: var(--transition-smooth);
+        }
+        body.light-mode .priority-select { border-color: rgba(0,0,0,0.06) !important; }
+        .priority-select:hover { border-color: var(--neon-purple) !important; }
+
+        .add-btn {
+            background: linear-gradient(135deg, var(--neon-blue), #0056b3);
+            color: #fff;
+            border: none;
+            padding: 0 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.88rem;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(10, 132, 255, 0.2);
+            transition: var(--transition-smooth);
+        }
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(10, 132, 255, 0.35);
+            filter: brightness(1.1);
+        }
+
+        /* --- FILTERS & SEARCH --- */
+        .controls-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .search-wrapper span { font-size: 0.95rem; color: var(--text-muted); }
+
+        .search-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px solid var(--border-color);
+            outline: none;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            padding: 4px 0;
+            width: 160px;
+            transition: var(--transition-smooth);
+            font-weight: 500;
+        }
+        .search-input:focus { border-color: var(--neon-blue); width: 210px; }
+
+        .filter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .filter-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            flex: 1;
+            max-width: 420px;
+            backdrop-filter: var(--glass-blur);
+        }
+        body.light-mode .filter-tabs { background: rgba(0, 0, 0, 0.04); }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            transition: var(--transition-smooth);
+        }
+
+        .tab:hover { color: var(--text-main); }
+
+        .tab.active {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        body.light-mode .tab.active {
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            border-color: rgba(0,0,0,0.01);
+        }
+
+        .sort-select {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .sort-select:hover { color: var(--text-main); }
+
+        /* --- TASKS WRAPPER (Premium Container) --- */
+        .tasks-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 26px;
+            backdrop-filter: var(--glass-blur);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .tasks-header h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            opacity: 0.9;
+            letter-spacing: 0.3px;
+        }
+
+        .clear-btn {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 6px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+        }
+        .clear-btn:hover { 
+            border-color: rgba(255, 69, 58, 0.5); 
+            color: #ff453a; 
+            background: rgba(255, 69, 58, 0.08);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 69, 58, 0.15);
+        }
+
+        .list-wrapper { display: flex; flex-direction: column; gap: 12px; }
+
+        .task-wrapper-block {
+            background: rgba(255, 255, 255, 0.005);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.015);
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+        body.light-mode .task-wrapper-block { border-color: rgba(0,0,0,0.015); background: rgba(0,0,0,0.005); }
+
+        .task-wrapper-block:hover {
+            border-color: var(--border-hover);
+            background: var(--card-hover);
+            transform: translateX(5px) translateY(-1px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+        }
+
+        .task-left { display: flex; align-items: center; gap: 14px; }
+
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 7px;
+            border: 2px solid var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: transparent;
+            transition: var(--transition-smooth);
+        }
+
+        .completed .custom-checkbox {
+            border-color: var(--neon-blue);
+            background: rgba(10, 132, 255, 0.15);
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+            box-shadow: 0 0 10px rgba(10, 132, 255, 0.2);
+        }
+
+        .task-text { font-size: 0.92rem; color: var(--text-main); font-weight: 500; transition: var(--transition-smooth); }
+        .completed .task-text { text-decoration: line-through; color: var(--text-muted); opacity: 0.45; }
+
+        .task-actions { display: flex; align-items: center; gap: 14px; }
+
+        .note-toggle-btn, .delete-task-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.95rem;
+            opacity: 0.5;
+            transition: var(--transition-smooth);
+        }
+        .note-toggle-btn:hover { color: var(--neon-blue); opacity: 1; transform: scale(1.1); }
+        .delete-task-btn:hover { color: #ff453a; opacity: 1; transform: scale(1.1); }
+
+        .task-note-area {
+            display: none;
+            width: calc(100% - 54px);
+            margin: 0 20px 16px 54px;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 0.82rem;
+            resize: none;
+            outline: none;
+            font-weight: 500;
+            transition: border-color 0.3s;
+        }
+        body.light-mode .task-note-area { background: rgba(0, 0, 0, 0.04); }
+        .task-note-area:focus { border-color: var(--neon-purple); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">↑</div>
+            <div class="brand-text">
+                <h1>Neon To-Do</h1>
+                <p>Premium Task Hub</p>
+            </div>
+        </div>
+        <ul class="menu-list">
+            <li class="menu-item active">📊 Dashboard</li>
+            <li class="menu-item">📋 Tasks</li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header-area">
+            <h2>Dashboard</h2>
+            <div class="header-actions">
+                <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <div class="stat-label">Total</div>
+                        <div id="count-total" class="stat-val">0</div>
+                    </div>
+                    <div class="stat-box" style="border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">
+                        <div class="stat-label" style="color: var(--neon-blue)">Completed</div>
+                        <div id="count-completed" class="stat-val" style="color: var(--neon-blue)">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label" style="color: var(--neon-purple)">Remaining</div>
+                        <div id="count-remaining" class="stat-val" style="color: var(--neon-purple)">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-card">
+            <div class="progress-meta">
+                <h3>Your Progress</h3>
+                <span id="progress-pct" class="progress-pct">0%</span>
+            </div>
+            <div class="bar-container">
+                <div id="bar-fill" class="bar-fill"></div>
+            </div>
+            <div id="progress-status-text" class="progress-status-text">Start adding tasks to track your progress</div>
+        </div>
+
+        <div class="input-row">
+            <input type="text" id="task-input" class="task-input" placeholder="What needs to be done?" autocomplete="off">
+            <select id="priority-select" class="priority-select">
+                <option value="low">Low Priority</option>
+                <option value="medium" selected>Medium Priority</option>
+                <option value="high">High Priority</option>
+            </select>
+            <button class="add-btn" onclick="addTask()">+ Add Task</button>
+        </div>
+
+        <div class="controls-bar">
+            <div class="search-wrapper">
+                <span>🔍</span>
+                <input type="text" id="search-input" class="search-input" placeholder="Search tasks..." oninput="renderTasks()">
+            </div>
+            <div class="filter-row">
+                <div class="filter-tabs">
+                    <div class="tab active" onclick="setFilter('all', this)">☉ All</div>
+                    <div class="tab" onclick="setFilter('active', this)">⚙ Active</div>
+                    <div class="tab" onclick="setFilter('completed', this)">✓ Completed</div>
+                </div>
+                <select id="sort-select" class="sort-select" onchange="renderTasks()">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="tasks-container">
+            <div class="tasks-header">
+                <h4>Your Tasks</h4>
+                <button class="clear-btn" onclick="clearCompletedTasks()">🗑 Clear Completed</button>
+            </div>
+            <div id="list-wrapper" class="list-wrapper"></div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('neon_todo_tasks_final')) || [];
+        let currentFilter = 'all';
+
+        function saveToStorage() {
+            localStorage.setItem('neon_todo_tasks_final', JSON.stringify(tasks));
+        }
+
+        function toggleTheme() {
+            const isLight = document.body.classList.toggle('light-mode');
+            document.querySelector('.theme-btn').innerText = isLight ? '☀️' : '🌙';
+            localStorage.setItem('neon_todo_theme', isLight ? 'light' : 'dark');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('neon_todo_theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                document.querySelector('.theme-btn').innerText = '☀️';
+            }
+        });
+
+        function addTask() {
+            const input = document.getElementById('task-input');
+            const prioritySelect = document.getElementById('priority-select');
+            if (!input || input.value.trim() === '') return;
+
+            tasks.unshift({
+                id: Date.now(),
+                text: input.value.trim(),
+                note: '',
+                priority: prioritySelect ? prioritySelect.value : 'medium',
+                completed: false
+            });
+            input.value = '';
+            saveToStorage();
+            renderTasks();
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            saveToStorage();
+            renderTasks();
+        }
+
+        function toggleNoteBox(id) {
+            const el = document.getElementById(`note-${id}`);
+            if(el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function updateNote(id, text) {
+            tasks = tasks.map(t => t.id === id ? { ...t, note: text } : t);
+            localStorage.setItem('neon_todo_tasks_final', JSON.stringify(tasks));
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveToStorage();
+            renderTasks();
+        }
+
+        function clearCompletedTasks() {
+            tasks = tasks.filter(t => !t.completed);
+            saveToStorage();
+            renderTasks();
+        }
+
+        function setFilter(filter, el) {
+            currentFilter = filter;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            if(el) el.classList.add('active');
+            renderTasks();
+        }
+
+        function updateMetrics() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const remaining = total - completed;
+            const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            const cTotal = document.getElementById('count-total');
+            const cCompleted = document.getElementById('count-completed');
+            const cRemaining = document.getElementById('count-remaining');
+            const pPct = document.getElementById('progress-pct');
+            const bFill = document.getElementById('bar-fill');
+            const pStatus = document.getElementById('progress-status-text');
+
+            if(cTotal) cTotal.innerText = total;
+            if(cCompleted) cCompleted.innerText = completed;
+            if(cRemaining) cRemaining.innerText = remaining;
+            if(pPct) pPct.innerText = pct + '%';
+            if(bFill) bFill.style.width = pct + '%';
+            if(pStatus) pStatus.innerText = total === 0 ? "Start adding tasks to track your progress" : `${completed} out of ${total} tasks completed`;
+        }
+
+        function renderTasks() {
+            const wrapper = document.getElementById('list-wrapper');
+            if(!wrapper) return;
+            
+            const searchInput = document.getElementById('search-input');
+            const searchVal = searchInput ? searchInput.value.toLowerCase() : '';
+            const sortSelect = document.getElementById('sort-select');
+            const sortVal = sortSelect ? sortSelect.value : 'newest';
+            wrapper.innerHTML = '';
+
+            let filtered = tasks.filter(t => t.text.toLowerCase().includes(searchVal) || (t.note && t.note.toLowerCase().includes(searchVal)));
+            if (currentFilter === 'active') filtered = filtered.filter(t => !t.completed);
+            if (currentFilter === 'completed') filtered = filtered.filter(t => t.completed);
+            if (sortVal === 'oldest') filtered.reverse();
+
+            filtered.forEach(t => {
+                const block = document.createElement('div');
+                block.className = `task-wrapper-block ${t.completed ? 'completed' : ''}`;
+                block.innerHTML = `
+                    <div class="task-item">
+                        <div class="task-left">
+                            <div class="custom-checkbox" onclick="toggleTask(${t.id})">✓</div>
+                            <span class="task-text">${t.text}</span>
+                        </div>
+                        <div class="task-actions">
+                            <button class="note-toggle-btn" onclick="toggleNoteBox(${t.id})">📝</button>
+                            <button class="delete-task-btn" onclick="deleteTask(${t.id})">✕</button>
+                        </div>
+                    </div>
+                    <textarea id="note-${t.id}" class="task-note-area" placeholder="Write extra notes or checklist items here..." rows="2" oninput="updateNote(${t.id}, this.value)" style="${t.note ? 'display:block;' : ''}">${t.note || ''}</textarea>
+                `;
+                wrapper.appendChild(block);
+            });
+            updateMetrics();
+        }
+
+        const taskInput = document.getElementById('task-input');
+        if(taskInput) {
+            taskInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addTask(); });
+        }
+        renderTasks();
+    </script>
+</body>
+</html>
